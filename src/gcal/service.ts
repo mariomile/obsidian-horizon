@@ -1,5 +1,6 @@
 import { Platform, requestUrl } from 'obsidian';
 import type { App, Plugin } from 'obsidian';
+import type * as Http from 'http';
 
 import { addDays, todayKey } from '../kit/daykey.ts';
 import type { GoogleSettings } from '../settings.ts';
@@ -198,7 +199,10 @@ export class GoogleCalendarService {
     const verifier = randomToken();
     const state = randomToken(16);
     const challenge = await pkceChallenge(verifier);
-    const http = await import('http');
+    // A dynamic import() of a Node built-in fails in Obsidian's renderer
+    // ("Failed to resolve module specifier 'http'"); require() works on desktop.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- Node built-in, desktop only (guarded above)
+    const http = require('http') as typeof Http;
 
     const { code, redirectUri } = await new Promise<{ code: string; redirectUri: string }>(
       (resolve, reject) => {
